@@ -404,6 +404,7 @@ const ru = {
     genericText: 'Обновите страницу. Если ошибка повторится, напишите нам.',
     reload: 'Обновить',
   },
+  map: { type: 'Тип карты', road: 'Карта', satellite: 'Спутник' },
 }
 
 export default ru

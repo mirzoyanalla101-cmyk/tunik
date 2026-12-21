@@ -384,6 +384,7 @@ const hy = {
     genericText: 'Թարմացրեք էջը։ Եթե կրկնվի, գրեք մեզ։',
     reload: 'Թարմացնել',
   },
+  map: { type: 'Քարտեզի տեսակը', road: 'Քարտեզ', satellite: 'Արբանյակ' },
 }
 
 export default hy

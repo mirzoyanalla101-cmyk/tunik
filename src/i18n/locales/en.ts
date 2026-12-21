@@ -381,6 +381,7 @@ const en = {
     genericText: 'Please reload the page. If it happens again, contact us.',
     reload: 'Reload',
   },
+  map: { type: 'Map type', road: 'Map', satellite: 'Satellite' },
 }
 
 export default en

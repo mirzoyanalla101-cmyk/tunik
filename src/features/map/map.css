@@ -26,3 +26,15 @@
 .tk-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: 10px; overflow: hidden; }
 .tk-popup .leaflet-popup-content { margin: 0; width: 260px !important; }
 .leaflet-control-zoom a { color: #1B1917 !important; }
+
+.tk-maptype {
+  position: absolute; top: 10px; right: 10px; z-index: 1000; display: flex;
+  background: #fff; border-radius: 999px; padding: 3px;
+  box-shadow: 0 1px 3px rgba(27,25,23,.25), 0 0 0 1px rgba(27,25,23,.08);
+}
+.tk-maptype button {
+  border: 0; background: transparent; color: #1B1917; font: inherit; font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.tk-maptype button[aria-pressed='true'] { background: #1B1917; color: #FAF8F4; }
+.tk-maptype button:focus-visible { outline: 2px solid #9C4A31; outline-offset: 1px; }

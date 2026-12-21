@@ -6,6 +6,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Listing } from '../../types'
 import { formatMoneyShort } from '../../utils/money'
 import type { Currency } from '../../types'
+import { useTranslation } from 'react-i18next'
+import GoogleBaseLayer, { type GoogleMapType } from './GoogleBaseLayer'
+import { GOOGLE_MAPS_KEY, loadGoogleMaps, onGoogleAuthFailure } from './googleMaps'
 
 /**
  * Basemap: CARTO "Positron" (OpenStreetMap data). Calm, low-contrast, good
@@ -13,9 +16,13 @@ import type { Currency } from '../../types'
  * Production: switch to a keyed provider (MapTiler) via VITE_MAP_TILE_URL,
  * restricted to our domains. See PLAN.md → Maps.
  */
-const TILE_URL = import.meta.env.VITE_MAP_TILE_URL ?? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+const TILE_URL = import.meta.env.VITE_MAP_TILE_URL ?? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+/** Free satellite imagery (no key) + street/place labels on top. */
+const SAT_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+const SAT_ATTRIBUTION = 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+const SAT_LABELS_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png'
 
 export type LatLng = [number, number]
 
@@ -38,7 +45,30 @@ export interface MapViewProps {
   ariaLabel: string
 }
 
+/** Google Maps when VITE_GOOGLE_MAPS_API_KEY is set and valid; otherwise CARTO/OpenStreetMap. */
+function useBaseMap() {
+  const { i18n } = useTranslation()
+  const [status, setStatus] = useState<'loading' | 'google' | 'fallback'>(GOOGLE_MAPS_KEY ? 'loading' : 'fallback')
+  const [type, setType] = useState<GoogleMapType>('roadmap')
+  useEffect(() => {
+    if (!GOOGLE_MAPS_KEY) return
+    let alive = true
+    loadGoogleMaps((i18n.language || 'en').slice(0, 2)).then(
+      () => alive && setStatus('google'),
+      () => alive && setStatus('fallback'),
+    )
+    const off = onGoogleAuthFailure(() => alive && setStatus('fallback'))
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+  return { status, type, setType }
+}
+
 export default function MapView(p: MapViewProps) {
+  const { t } = useTranslation()
+  const base = useBaseMap()
   return (
     <div style={{ height: p.height ?? '100%', width: '100%', position: 'relative' }} aria-label={p.ariaLabel} role="region">
       <MapContainer
@@ -49,7 +79,16 @@ export default function MapView(p: MapViewProps) {
         zoomControl={false}
         attributionControl
       >
-        <TileLayer url={TILE_URL} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+        {base.status === 'google' && <GoogleBaseLayer type={base.type} />}
+        {base.status === 'fallback' && base.type === 'roadmap' && (
+          <TileLayer key="road" url={TILE_URL} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+        )}
+        {base.status === 'fallback' && base.type === 'hybrid' && (
+          <>
+            <TileLayer key="sat" url={SAT_URL} attribution={SAT_ATTRIBUTION} maxZoom={19} maxNativeZoom={18} />
+            <TileLayer key="sat-labels" url={SAT_LABELS_URL} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+          </>
+        )}
         <ZoomControl />
         {p.single ? (
           p.single.exact ? (
@@ -69,6 +108,15 @@ export default function MapView(p: MapViewProps) {
         )}
         {p.drawing && <DrawLayer draft={p.draft ?? []} onPoint={p.onDraftPoint} />}
       </MapContainer>
+      {base.status !== 'loading' && (
+        <div className="tk-maptype" role="group" aria-label={t('map.type')}>
+          {(['roadmap', 'hybrid'] as const).map((ty) => (
+            <button key={ty} type="button" aria-pressed={base.type === ty} onClick={() => base.setType(ty)}>
+              {ty === 'roadmap' ? t('map.road') : t('map.satellite')}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
