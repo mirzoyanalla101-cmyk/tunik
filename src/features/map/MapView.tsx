@@ -11,18 +11,15 @@ import GoogleBaseLayer, { type GoogleMapType } from './GoogleBaseLayer'
 import { GOOGLE_MAPS_KEY, loadGoogleMaps, onGoogleAuthFailure } from './googleMaps'
 
 /**
- * Basemap: CARTO "Positron" (OpenStreetMap data). Calm, low-contrast, good
- * street coverage for Armenia, free for low traffic with attribution.
- * Production: switch to a keyed provider (MapTiler) via VITE_MAP_TILE_URL,
- * restricted to our domains. See PLAN.md → Maps.
+ * Basemap: OpenStreetMap (free, no key, attribution required); satellite: Esri World Imagery.
+ * Optional: VITE_MAP_TILE_URL for a keyed provider, or VITE_GOOGLE_MAPS_API_KEY for Google Maps.
  */
-const TILE_URL = import.meta.env.VITE_MAP_TILE_URL ?? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-/** Free satellite imagery (no key) + street/place labels on top. */
+const TILE_URL = import.meta.env.VITE_MAP_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+/** Free satellite imagery (no key) + place names on top. */
 const SAT_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 const SAT_ATTRIBUTION = 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
-const SAT_LABELS_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png'
+const SAT_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
 
 export type LatLng = [number, number]
 
@@ -81,12 +78,12 @@ export default function MapView(p: MapViewProps) {
       >
         {base.status === 'google' && <GoogleBaseLayer type={base.type} />}
         {base.status === 'fallback' && base.type === 'roadmap' && (
-          <TileLayer key="road" url={TILE_URL} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+          <TileLayer key="road" url={TILE_URL} attribution={ATTRIBUTION} maxZoom={19} />
         )}
         {base.status === 'fallback' && base.type === 'hybrid' && (
           <>
             <TileLayer key="sat" url={SAT_URL} attribution={SAT_ATTRIBUTION} maxZoom={19} maxNativeZoom={18} />
-            <TileLayer key="sat-labels" url={SAT_LABELS_URL} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={19} />
+            <TileLayer key="sat-labels" url={SAT_LABELS_URL} maxZoom={19} maxNativeZoom={18} />
           </>
         )}
         <ZoomControl />

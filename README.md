@@ -87,4 +87,4 @@ scripts/        generador de semilla y prueba de la base de datos
 
 ## Créditos de las imágenes de ejemplo
 
-Fotos de [Unsplash](https://unsplash.com) (licencia Unsplash), enlazadas solo para la demo. Mapa © OpenStreetMap contributors © CARTO; satélite © Esri, Maxar, Earthstar Geographics.
+Fotos de [Unsplash](https://unsplash.com) (licencia Unsplash), enlazadas solo para la demo. Mapa © OpenStreetMap contributors; satélite © Esri, Maxar, Earthstar Geographics.
